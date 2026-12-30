@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal File Downloader</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(12px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Custom scrollbar untuk tampilan lebih rapi */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.3); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.5); }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 flex flex-col font-sans antialiased selection:bg-indigo-500/30">
+
+    <!-- Latar belakang dekoratif gradien halus -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[48rem] h-[28rem] rounded-full bg-indigo-500/10 dark:bg-indigo-500/15 blur-3xl"></div>
+        <div class="absolute bottom-0 right-0 w-[30rem] h-[30rem] rounded-full bg-sky-500/10 dark:bg-sky-500/10 blur-3xl"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-white/75 dark:bg-slate-950/75 border-b border-slate-200/80 dark:border-slate-800/80">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                </div>
+                <span class="font-bold text-lg tracking-tight">Universal <span class="text-indigo-600 dark:text-indigo-400">Downloader</span></span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    100% Client-Side
+                </span>
+                <!-- Tombol Toggle Tema Gelap / Terang -->
+                <button id="themeToggle" type="button" aria-label="Ganti Tema" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+                    <svg id="iconSun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    <svg id="iconMoon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
+
+        <!-- Hero Section -->
+        <section class="text-center space-y-4">
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                Universal File <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-violet-500">Downloader</span>
+            </h1>
+            <p class="max-w-2xl mx-auto text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+                Alat cepat dan bersih untuk mendeteksi, mempratinjau, serta mengunduh file dari URL langsung—seperti gambar, PDF, video, audio, ZIP, JSON, dan dokumen lainnya langsung dari browser Anda.
+            </p>
+        </section>
+
+        <!-- Kartu Input URL Utama -->
+        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl shadow-slate-200/50 dark:shadow-black/30 space-y-5">
+            <form id="downloadForm" class="space-y-4">
+                <label for="urlInput" class="block text-sm font-semibold text-slate-700 dark:text-slate-200">
+                    URL File Langsung (Direct Link)
+                </label>
+
+                <div class="relative flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                            </svg>
+                        </div>
+                        <input
+                            id="urlInput"
+                            type="url"
+                            placeholder="https://contoh.com/berkas/dokumen.pdf"
+                            required
+                            class="w-full pl-11 pr-24 py-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition text-sm sm:text-base"
+                        />
+                        <!-- Tombol Tempel (Paste) -->
+                        <button
+                            id="pasteBtn"
+                            type="button"
+                            class="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition flex items-center gap-1.5"
+                            title="Tempel dari Clipboard"
+                        >
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                            </svg>
+                            Tempel
+                        </button>
+                    </div>
+
+                    <div class="flex gap-2 sm:gap-3">
+                        <button
+                            id="checkBtn"
+                            type="button"
+                            class="flex-1 sm:flex-none px-4 py-3.5 rounded-xl font-semibold text-sm bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 transition flex items-center justify-center gap-2 whitespace-nowrap"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                            Cek File
+                        </button>
+                        <button
+                            id="downloadBtn"
+                            type="submit"
+                            class="flex-1 sm:flex-none px-6 py-3.5 rounded-xl font-semibold text-sm text-white bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] shadow-lg shadow-indigo-500/25 transition flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                            Unduh File
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Contoh URL Cepat (Quick Samples) -->
+                <div class="pt-1 flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Coba cepat:</span>
+                    <button type="button" data-sample="https://picsum.photos/1200/800.jpg" class="sample-btn text-xs px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800/80 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 hover:text-indigo-600 dark:hover:text-indigo-300 border border-slate-200 dark:border-slate-700 transition">
+                        🖼️ Gambar JPG
+                    </button>
+                    <button type="button" data-sample="https://jsonplaceholder.typicode.com/posts" class="sample-btn text-xs px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800/80 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 hover:text-indigo-600 dark:hover:text-indigo-300 border border-slate-200 dark:border-slate-700 transition">
+                        📄 Data JSON
+                    </button>
+                    <button type="button" data-sample="https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf" class="sample-btn text-xs px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800/80 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 hover:text-indigo-600 dark:hover:text-indigo-300 border border-slate-200 dark:border-slate-700 transition">
+                        📕 PDF Publik
+                    </button>
+                    <button type="button" data-sample="https://raw.githubusercontent.com/github/gitignore/main/README.md" class="sample-btn text-xs px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800/80 hover:bg-indigo-50 dark:hover:bg-indigo-500/20 hover:text-indigo-600 dark:hover:text-indigo-300 border border-slate-200 dark:border-slate-700 transition">
+                        📝 Teks Markdown
+                    </button>
+                </div>
+            </form>
+
+            <!-- Area Progress Bar Pengunduhan -->
+            <div id="progressContainer" class="hidden space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800 animate-fade-in">
+                <div class="flex items-center justify-between text-xs font-medium">
+                    <span id="progressStatus" class="text-slate-600 dark:text-slate-300">Menyiapkan unduhan...</span>
+                    <span id="progressPercent" class="text-indigo-600 dark:text-indigo-400 tabular-nums">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all duration-150" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Pesan Error CORS + Fallback -->
+            <div id="corsAlert" class="hidden p-4 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 animate-slide-up">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3">
+                        <svg class="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                        <div class="text-sm">
+                            <p class="font-semibold text-amber-800 dark:text-amber-300">Dibatasi oleh kebijakan CORS server</p>
+                            <p class="text-amber-700/90 dark:text-amber-200/80 text-xs mt-0.5">
+                                Server tujuan tidak mengizinkan browser mengunduh file secara langsung lewat skrip. Anda tetap bisa membukanya dan menyimpannya lewat tab baru.
+                            </p>
+                        </div>
+                    </div>
+                    <a id="fallbackLink" href="#" target="_blank" rel="noopener noreferrer" download class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                        </svg>
+                        Buka / Unduh di Tab Baru
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Panel Deteksi File, Nama Kustom & Pratinjau -->
+        <section id="fileInfoCard" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-lg shadow-slate-200/40 dark:shadow-black/25 space-y-5 animate-slide-up">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div id="fileTypeIcon" class="w-11 h-11 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                        <!-- Ikon dinamis -->
+                    </div>
+                    <div class="min-w-0">
+                        <h2 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base truncate" id="detectedFileName">nama-file.ext</h2>
+                        <div class="flex flex-wrap items-center gap-2 mt-1">
+                            <span id="detectedCategory" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">Tipe</span>
+                            <span id="detectedSize" class="text-xs text-slate-500 dark:text-slate-400">Ukuran: Memeriksa...</span>
+                            <span id="detectedStatus" class="text-xs text-slate-500 dark:text-slate-400"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pengaturan Nama File Kustom -->
+            <div class="space-y-2">
+                <label for="customNameInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Nama File Kustom Sebelum Disimpan
+                </label>
+                <input
+                    id="customNameInput"
+                    type="text"
+                    placeholder="Contoh: laporan-keuangan-2026.pdf"
+                    class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                />
+            </div>
+
+            <!-- Pratinjau Langsung (Gambar / Audio / Video) -->
+            <div id="previewWrapper" class="hidden space-y-2">
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Pratinjau Langsung</p>
+                <div id="previewArea" class="rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-center p-2">
+                    <!-- Konten pratinjau disisipkan oleh JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Riwayat Unduhan (localStorage) -->
+        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-lg shadow-slate-200/40 dark:shadow-black/25 space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Riwayat Unduhan</h2>
+                    <span id="historyCount" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0</span>
+                </div>
+                <button id="clearHistoryBtn" type="button" class="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline hidden">
+                    Hapus Riwayat
+                </button>
+            </div>
+
+            <div id="historyEmpty" class="text-center py-8 text-sm text-slate-500 dark:text-slate-400 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
+                Belum ada file yang diunduh. Riwayat unduhan Anda akan tersimpan otomatis di browser ini.
+            </div>
+
+            <ul id="historyList" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-80 overflow-y-auto pr-1"></ul>
+        </section>
+
+        <!-- Catatan Transparansi Client-Side -->
+        <section class="p-4 sm:p-5 rounded-2xl bg-slate-100/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed flex items-start gap-3">
+            <svg class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <p>
+                <strong class="text-slate-800 dark:text-slate-200">Catatan Jujur:</strong> Aplikasi ini berjalan <strong>100% di sisi browser (client-side)</strong> tanpa server proxy. Oleh karena itu, tautan dari platform yang memerlukan API backend khusus (seperti YouTube, TikTok, atau Instagram) serta server yang memblokir permintaan lintas-domain (CORS) tidak dapat di-proxy secara otomatis. Untuk link langsung yang diblokir CORS, silakan gunakan tombol fallback <em>"Buka / Unduh di Tab Baru"</em>.
+            </p>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 py-6 text-center text-xs text-slate-500 dark:text-slate-500">
+        Universal File Downloader &bull; Berjalan lokal & aman di browser Anda.
+    </footer>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+    <script>
+        // ============================================================
+        // Konfigurasi & Elemen DOM
+        // ============================================================
+        const HISTORY_KEY = 'universal_downloader_history_v1';
+
+        const themeToggle = document.getElementById('themeToggle');
+        const downloadForm = document.getElementById('downloadForm');
+        const urlInput = document.getElementById('urlInput');
+        const pasteBtn = document.getElementById('pasteBtn');
+        const checkBtn = document.getElementById('checkBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        const progressContainer = document.getElementById('progressContainer');
+        const progressStatus = document.getElementById('progressStatus');
+        const progressPercent = document.getElementById('progressPercent');
+        const progressBar = document.getElementById('progressBar');
+
+        const corsAlert = document.getElementById('corsAlert');
+        const fallbackLink = document.getElementById('fallbackLink');
+
+        const fileInfoCard = document.getElementById('fileInfoCard');
+        const fileTypeIcon = document.getElementById('fileTypeIcon');
+        const detectedFileName = document.getElementById('detectedFileName');
+        const detectedCategory = document.getElementById('detectedCategory');
+        const detectedSize = document.getElementById('detectedSize');
+        const detectedStatus = document.getElementById('detectedStatus');
+        const customNameInput = document.getElementById('customNameInput');
+
+        const previewWrapper = document.getElementById('previewWrapper');
+        const previewArea = document.getElementById('previewArea');
+
+        const historyList = document.getElementById('historyList');
+        const historyEmpty = document.getElementById('historyEmpty');
+        const historyCount = document.getElementById('historyCount');
+        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+        const toastContainer = document.getElementById('toastContainer');
+
+        // ============================================================
+        // Tema Gelap / Terang
+        // ============================================================
+        function initTheme() {
+            const saved = localStorage.getItem('theme_preference');
+            if (saved === 'light') {
+                document.documentElement.classList.remove('dark');
+            } else {
+                document.documentElement.classList.add('dark');
+            }
+        }
+        initTheme();
+
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme_preference', isDark ? 'dark' : 'light');
+        });
+
+        // ============================================================
+        // Notifikasi Toast
+        // ============================================================
+        function showToast(message, type = 'info') {
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                error: 'bg-rose-600 text-white border-rose-500',
+                warning: 'bg-amber-500 text-slate-950 border-amber-400',
+                info: 'bg-slate-800 dark:bg-slate-800 text-white border-slate-700'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium animate-slide-up transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span class="flex-1">${escapeHtml(message)}</span>`;
+            toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // ============================================================
+        // Utilitas Deteksi File & Format
+        // ============================================================
+        function formatBytes(bytes) {
+            if (!bytes || isNaN(bytes) || bytes <= 0) return 'Tidak diketahui';
+            const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(1024));
+            return `${(bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 2)} ${units[i]}`;
+        }
+
+        function extractFileNameFromUrl(urlStr) {
+            try {
+                const urlObj = new URL(urlStr);
+                const pathname = decodeURIComponent(urlObj.pathname);
+                const lastSegment = pathname.split('/').filter(Boolean).pop();
+                if (lastSegment && lastSegment.includes('.')) {
+                    return lastSegment;
+                }
+                if (lastSegment) {
+                    return lastSegment;
+                }
+                return urlObj.hostname.replace(/^www\./, '') + '-file';
+            } catch {
+                return 'unduhan-file';
+            }
+        }
+
+        function detectCategory(fileName, contentType = '') {
+            const ext = (fileName.split('.').pop() || '').toLowerCase();
+            const ct = contentType.toLowerCase();
+
+            if (ct.startsWith('image/') || ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'ico'].includes(ext)) {
+                return { label: 'Gambar', key: 'image', emoji: '🖼️', color: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10' };
+            }
+            if (ct.startsWith('video/') || ['mp4', 'webm', 'ogg', 'mov', 'mkv', 'avi'].includes(ext)) {
+                return { label: 'Video', key: 'video', emoji: '🎬', color: 'text-purple-600 dark:text-purple-400 bg-purple-500/10' };
+            }
+            if (ct.startsWith('audio/') || ['mp3', 'wav', 'flac', 'aac', 'm4a', 'oga'].includes(ext)) {
+                return { label: 'Audio', key: 'audio', emoji: '🎵', color: 'text-sky-600 dark:text-sky-400 bg-sky-500/10' };
+            }
+            if (ct === 'application/pdf' || ext === 'pdf') {
+                return { label: 'PDF', key: 'pdf', emoji: '📕', color: 'text-rose-600 dark:text-rose-400 bg-rose-500/10' };
+            }
+            if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext) || ct.includes('zip') || ct.includes('compressed')) {
+                return { label: 'Arsip', key: 'archive', emoji: '🗜️', color: 'text-amber-600 dark:text-amber-400 bg-amber-500/10' };
+            }
+            if (['json', 'txt', 'md', 'csv', 'xml', 'html', 'js', 'css', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'].includes(ext) || ct.startsWith('text/') || ct.includes('json')) {
+                return { label: 'Dokumen / Teks', key: 'doc', emoji: '📄', color: 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10' };
+            }
+            return { label: 'Lainnya', key: 'other', emoji: '📦', color: 'text-slate-600 dark:text-slate-400 bg-slate-500/10' };
+        }
+
+        function getCategorySvg(key) {
+            const icons = {
+                image: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>',
+                video: '<path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>',
+                audio: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>',
+                pdf: '<path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>',
+                archive: '<path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>',
+                doc: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>',
+                other: '<path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>'
+            };
+            return `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${icons[key] || icons.other}</svg>`;
+        }
+
+        function isValidUrl(value) {
+            try {
+                const u = new URL(value);
+                return u.protocol === 'http:' || u.protocol === 'https:';
+            } catch {
+                return false;
+            }
+        }
+
+        // ============================================================
+        // Deteksi Otomatis & Pratinjau File
+        // ============================================================
+        async function inspectFile(urlStr) {
+            if (!isValidUrl(urlStr)) {
+                showToast('Masukkan URL http:// atau https:// yang valid.', 'warning');
+                return;
+            }
+
+            corsAlert.classList.add('hidden');
+            fileInfoCard.classList.remove('hidden');
+
+            let fileName = extractFileNameFromUrl(urlStr);
+            let category = detectCategory(fileName);
+
+            detectedFileName.textContent = fileName;
+            customNameInput.value = fileName;
+            detectedCategory.textContent = `${category.emoji} ${category.label}`;
+            fileTypeIcon.className = `w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${category.color}`;
+            fileTypeIcon.innerHTML = getCategorySvg(category.key);
+            detectedSize.textContent = 'Ukuran: Memeriksa header...';
+            detectedStatus.textContent = '';
+
+            renderPreview(urlStr, category.key);
+
+            try {
+                const res = await fetch(urlStr, { method: 'HEAD' });
+                if (res.ok) {
+                    const ct = res.headers.get('content-type') || '';
+                    const cl = res.headers.get('content-length');
+                    category = detectCategory(fileName, ct);
+
+                    detectedCategory.textContent = `${category.emoji} ${category.label}`;
+                    fileTypeIcon.className = `w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${category.color}`;
+                    fileTypeIcon.innerHTML = getCategorySvg(category.key);
+                    detectedSize.textContent = `Ukuran: ${cl ? formatBytes(parseInt(cl, 10)) : 'Tidak tersedia'}`;
+                    detectedStatus.textContent = `• Status ${res.status} OK`;
+
+                    // Perbarui pratinjau jika tipe terdeteksi lebih akurat dari Content-Type
+                    renderPreview(urlStr, category.key);
+                } else {
+                    detectedSize.textContent = 'Ukuran: Tidak dapat dibaca';
+                    detectedStatus.textContent = `• Status ${res.status}`;
+                }
+            } catch {
+                detectedSize.textContent = 'Ukuran: Dibatasi CORS / HEAD ditolak';
+                detectedStatus.textContent = '';
+            }
+        }
+
+        function renderPreview(urlStr, key) {
+            previewArea.innerHTML = '';
+            if (key === 'image') {
+                const img = document.createElement('img');
+                img.src = urlStr;
+                img.alt = 'Pratinjau Gambar';
+                img.className = 'max-h-72 w-auto rounded-lg object-contain mx-auto';
+                img.onerror = () => previewWrapper.classList.add('hidden');
+                previewArea.appendChild(img);
+                previewWrapper.classList.remove('hidden');
+            } else if (key === 'video') {
+                const video = document.createElement('video');
+                video.src = urlStr;
+                video.controls = true;
+                video.className = 'max-h-72 w-full rounded-lg bg-black';
+                video.onerror = () => previewWrapper.classList.add('hidden');
+                previewArea.appendChild(video);
+                previewWrapper.classList.remove('hidden');
+            } else if (key === 'audio') {
+                const audio = document.createElement('audio');
+                audio.src = urlStr;
+                audio.controls = true;
+                audio.className = 'w-full max-w-md py-3';
+                audio.onerror = () => previewWrapper.classList.add('hidden');
+                previewArea.appendChild(audio);
+                previewWrapper.classList.remove('hidden');
+            } else {
+                previewWrapper.classList.add('hidden');
+            }
+        }
+
+        // ============================================================
+        // Proses Pengunduhan dengan ReadableStream & Fallback CORS
+        // ============================================================
+        async function startDownload(urlStr, overrideName = '') {
+            if (!isValidUrl(urlStr)) {
+                showToast('Masukkan URL http:// atau https:// yang valid.', 'error');
+                return;
+            }
+
+            corsAlert.classList.add('hidden');
+            progressContainer.classList.remove('hidden');
+            progressBar.style.width = '5%';
+            progressPercent.textContent = '5%';
+            progressStatus.textContent = 'Menghubungkan ke server...';
+            downloadBtn.disabled = true;
+
+            const finalName = (overrideName || customNameInput.value.trim() || extractFileNameFromUrl(urlStr));
+
+            try {
+                const response = await fetch(urlStr);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const contentType = response.headers.get('content-type') || '';
+                const contentLength = parseInt(response.headers.get('content-length') || '0', 10);
+
+                let blob;
+                if (response.body && typeof response.body.getReader === 'function') {
+                    const reader = response.body.getReader();
+                    const chunks = [];
+                    let received = 0;
+
+                    progressStatus.textContent = 'Mengunduh data...';
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        chunks.push(value);
+                        received += value.length;
+
+                        if (contentLength > 0) {
+                            const pct = Math.min(100, Math.round((received / contentLength) * 100));
+                            progressBar.style.width = `${pct}%`;
+                            progressPercent.textContent = `${pct}%`;
+                            progressStatus.textContent = `Mengunduh... (${formatBytes(received)} / ${formatBytes(contentLength)})`;
+                        } else {
+                            // Simulasi progres halus jika Content-Length tidak dikirim server
+                            const simPct = Math.min(92, 15 + Math.round(Math.log10(received + 1) * 12));
+                            progressBar.style.width = `${simPct}%`;
+                            progressPercent.textContent = `${formatBytes(received)}`;
+                            progressStatus.textContent = 'Mengunduh data...';
+                        }
+                    }
+                    blob = new Blob(chunks, { type: contentType || 'application/octet-stream' });
+                } else {
+                    blob = await response.blob();
+                }
+
+                progressBar.style.width = '100%';
+                progressPercent.textContent = '100%';
+                progressStatus.textContent = 'Selesai! Menyimpan file...';
+
+                // Picu unduhan melalui elemen <a>
+                const blobUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = finalName;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+
+                const category = detectCategory(finalName, contentType);
+                addHistoryItem({
+                    name: finalName,
+                    url: urlStr,
+                    categoryKey: category.key,
+                    categoryLabel: category.label,
+                    size: blob.size,
+                    time: new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })
+                });
+
+                showToast(`"${finalName}" berhasil diunduh!`, 'success');
+            } catch (err) {
+                console.warn('Download error:', err);
+                progressContainer.classList.add('hidden');
+                fallbackLink.href = urlStr;
+                fallbackLink.setAttribute('download', finalName);
+                corsAlert.classList.remove('hidden');
+                showToast('Gagal mengunduh langsung (kemungkinan diblokir CORS). Gunakan tombol Tab Baru.', 'warning');
+            } finally {
+                downloadBtn.disabled = false;
+                setTimeout(() => {
+                    if (progressBar.style.width === '100%') {
+                        progressContainer.classList.add('hidden');
+                    }
+                }, 2500);
+            }
+        }
+
+        // ============================================================
+        // Manajemen Riwayat Unduhan (localStorage)
+        // ============================================================
+        function getHistory() {
+            try {
+                return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+            } catch {
+                return [];
+            }
+        }
+
+        function saveHistory(items) {
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, 30)));
+        }
+
+        function addHistoryItem(item) {
+            const history = getHistory();
+            history.unshift(item);
+            saveHistory(history);
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const history = getHistory();
+            historyCount.textContent = history.length;
+
+            if (history.length === 0) {
+                historyEmpty.classList.remove('hidden');
+                clearHistoryBtn.classList.add('hidden');
+                historyList.innerHTML = '';
+                return;
+            }
+
+            historyEmpty.classList.add('hidden');
+            clearHistoryBtn.classList.remove('hidden');
+
+            historyList.innerHTML = history.map((item, idx) => `
+                <li class="py-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                            ${getCategorySvg(item.categoryKey)}
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">${escapeHtml(item.name)}</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+                                ${escapeHtml(item.categoryLabel)} &bull; ${item.size ? formatBytes(item.size) + ' &bull; ' : ''}${escapeHtml(item.time)}
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        data-redownload-idx="${idx}"
+                        class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition"
+                    >
+                        Unduh Ulang
+                    </button>
+                </li>
+            `).join('');
+
+            historyList.querySelectorAll('[data-redownload-idx]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const item = history[parseInt(btn.dataset.redownloadIdx, 10)];
+                    if (item) {
+                        urlInput.value = item.url;
+                        customNameInput.value = item.name;
+                        startDownload(item.url, item.name);
+                    }
+                });
+            });
+        }
+
+        // ============================================================
+        // Event Listeners
+        // ============================================================
+        pasteBtn.addEventListener('click', async () => {
+            try {
+                const text = await navigator.clipboard.readText();
+                if (text) {
+                    urlInput.value = text.trim();
+                    showToast('URL berhasil ditempel dari clipboard.', 'info');
+                    inspectFile(urlInput.value);
+                } else {
+                    showToast('Clipboard kosong.', 'warning');
+                }
+            } catch {
+                showToast('Izin clipboard ditolak. Tempel manual dengan Ctrl+V / Cmd+V.', 'warning');
+                urlInput.focus();
+            }
+        });
+
+        checkBtn.addEventListener('click', () => {
+            inspectFile(urlInput.value.trim());
+        });
+
+        urlInput.addEventListener('paste', () => {
+            setTimeout(() => {
+                const val = urlInput.value.trim();
+                if (isValidUrl(val)) inspectFile(val);
+            }, 50);
+        });
+
+        downloadForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            startDownload(urlInput.value.trim());
+        });
+
+        document.querySelectorAll('.sample-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const sampleUrl = btn.dataset.sample;
+                urlInput.value = sampleUrl;
+                inspectFile(sampleUrl);
+            });
+        });
+
+        clearHistoryBtn.addEventListener('click', () => {
+            localStorage.removeItem(HISTORY_KEY);
+            renderHistory();
+            showToast('Riwayat unduhan telah dihapus.', 'info');
+        });
+
+        // Muat riwayat saat halaman dibuka
+        renderHistory();
+    </script>
+</body>
+</html>
